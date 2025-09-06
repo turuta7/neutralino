@@ -1,199 +1,144 @@
 function onWindowClose() {
-    Neutralino.app.exit();
-}
-
-// Основные функции
-async function init() {
-
-        console.log('Инициализация приложения...');
-    Neutralino.events.on("windowClose", onWindowClose);
-
-    console.log('NL_PATH:', NL_PATH);
-    console.log('NL_OS:', NL_OS);
-    
-    // Правильное получение текущей директории
-    try {
-        const pwdResult = await Neutralino.os.execCommand('pwd');
-        console.log('Текущий рабочий каталог:', pwdResult.stdOut);
-    } catch (error) {
-        console.log('Ошибка получения директории:', error);
+    if (Neutralino.app && Neutralino.app.exit) {
+        Neutralino.app.exit();
     }
-    
-    updateSystemInfo();
-    await checkNodeAvailability();
-    addCustomButtons();
-    await debugExtensions();
 }
 
-// Проверка доступности Node.js
-async function checkNodeAvailability() {
+// Главная функция инициализации
+async function initializeApp() {
     try {
-        const result = await Neutralino.os.execCommand('node --version');
-        if (result.exitCode === 0) {
-            document.getElementById('node-status').textContent = 
-                `Node.js доступен: ${result.stdOut.trim()}`;
-            document.getElementById('node-status').style.color = 'green';
-            document.getElementById('node-version').textContent = 
-                `Версия Node.js: ${result.stdOut.trim()}`;
-        } else {
-            document.getElementById('node-status').textContent = 
-                `Node.js: Ошибка (код: ${result.exitCode})`;
-            document.getElementById('node-status').style.color = 'red';
+        // Инициализируем Neutralino
+        await Neutralino.init();
+        
+        // Регистрируем обработчики событий
+        Neutralino.events.on("windowClose", onWindowClose);
+        
+        console.log('Neutralino успешно инициализирован');
+        
+        // Показываем базовую информацию
+        showBasicInfo();
+        
+        // Запускаем сервер
+        simulateServerReady();
+        
+    } catch (error) {
+        console.error('Ошибка инициализации Neutralino:', error);
+        document.getElementById('extension-status').innerText = 'Ошибка инициализации';
+        document.getElementById('extension-status').style.borderLeftColor = '#dc3545';
+    }
+}
+
+// Функция для отображения базовой информации
+function showBasicInfo() {
+    try {
+        // Простая информация без вызова методов API
+        const info = {
+            platform: navigator.platform,
+            userAgent: navigator.userAgent,
+            time: new Date().toLocaleString('ru-RU')
+        };
+        
+        console.log('Информация о среде:', info);
+        
+    } catch (error) {
+        console.log('Не удалось получить информацию:', error);
+    }
+}
+
+// Функция для обработки запросов
+function handleServerRequest(action, message = '') {
+    console.log('Обработка запроса:', action, message);
+    
+    // Показываем статус обработки
+    document.getElementById('extension-status').innerText = `Обработка: ${action}...`;
+    document.getElementById('extension-status').style.borderLeftColor = '#ffc107';
+    
+    // Имитация задержки сервера
+    const delay = 500 + Math.random() * 1000;
+    
+    setTimeout(() => {
+        let response;
+
+        switch(action) {
+            case 'ping':
+                response = {
+                    status: 'success',
+                    action: action,
+                    message: 'pong',
+                    serverTime: new Date().toISOString(),
+                    processingTime: delay + 'ms',
+                    received: new Date().toLocaleString('ru-RU')
+                };
+                break;
+                
+            case 'echo':
+                response = {
+                    status: 'success',
+                    action: action,
+                    originalMessage: message || '',
+                    echoedMessage: message ? `Эхо: ${message}` : 'Сообщение не получено',
+                    serverTime: new Date().toISOString(),
+                    processingTime: delay + 'ms',
+                    received: new Date().toLocaleString('ru-RU')
+                };
+                break;
+                
+            case 'time':
+                response = {
+                    status: 'success',
+                    action: action,
+                    serverTime: new Date().toISOString(),
+                    serverTimeFormatted: new Date().toLocaleString('ru-RU'),
+                    processingTime: delay + 'ms',
+                    received: new Date().toLocaleString('ru-RU')
+                };
+                break;
+                
+            default:
+                response = { 
+                    status: 'error', 
+                    action: action,
+                    message: 'Неизвестное действие',
+                    serverTime: new Date().toISOString(),
+                    received: new Date().toLocaleString('ru-RU')
+                };
         }
-    } catch (error) {
-        document.getElementById('node-status').textContent = 
-            `Node.js: Ошибка - ${error.message}`;
-        document.getElementById('node-status').style.color = 'red';
+
+        // Обновляем UI
+        document.getElementById('output').innerText = JSON.stringify(response, null, 2);
+        document.getElementById('extension-status').innerText = `✅ ${action} обработан`;
+        document.getElementById('extension-status').style.borderLeftColor = '#28a745';
+
+    }, delay);
+}
+
+// Имитация готовности сервера
+function simulateServerReady() {
+    setTimeout(() => {
+        document.getElementById('extension-status').innerText = '🚀 Сервер готов к работе';
+        document.getElementById('extension-status').style.borderLeftColor = '#28a745';
+        console.log('Сервер готов к работе');
+    }, 1000);
+}
+
+// Функции для кнопок
+window.sendPing = () => handleServerRequest('ping');
+window.sendEcho = () => {
+    const message = prompt('Введите сообщение для эхо:', 'Привет от клиента!');
+    if (message !== null) {
+        handleServerRequest('echo', message);
     }
-}
+};
+window.getServerTime = () => handleServerRequest('time');
+window.clearOutput = () => {
+    document.getElementById('output').innerText = 'Вывод очищен...';
+    document.getElementById('extension-status').innerText = 'Готов к работе';
+    document.getElementById('extension-status').style.borderLeftColor = '#007acc';
+};
 
-// Обновление информации о системе
-function updateSystemInfo() {
-    try {
-        document.getElementById('info').innerHTML = `
-            <div>
-                <strong>Приложение:</strong> Neutralino + Node.js<br>
-                <strong>Режим:</strong> ${NL_MODE}<br>
-                <strong>Платформа:</strong> ${NL_OS}<br>
-                <strong>Версия Chrome:</strong> ${NL_VERSION}
-            </div>
-        `;
-    } catch (error) {
-        console.error('Ошибка получения информации о системе:', error);
-    }
+// Запускаем инициализацию при полной загрузке DOM
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+    initializeApp();
 }
-
-// Добавление кнопок
-function addCustomButtons() {
-    const buttonContainer = document.querySelector('.button').parentNode;
-    
-    // Кнопка проверки Node.js
-    const testButton = document.createElement('button');
-    testButton.className = 'button';
-    testButton.textContent = 'Проверить Node.js';
-    testButton.onclick = testNodeIntegration;
-    buttonContainer.appendChild(testButton);
-    
-    // Кнопка запуска скрипта
-    const scriptButton = document.createElement('button');
-    scriptButton.className = 'button';
-    scriptButton.textContent = 'Запуск Node.js скрипта';
-    scriptButton.onclick = runCustomNodeScript;
-    buttonContainer.appendChild(scriptButton);
-}
-
-// Отладочная информация о расширениях
-async function debugExtensions() {
-    try {
-        console.log('Отладочная информация о расширениях...');
-        
-        const extensions = await Neutralino.extensions.getStats();
-        console.log('Все расширения:', JSON.stringify(extensions, null, 2));
-        
-        // Проверяем существование файла расширения
-        try {
-            const checkFile = await Neutralino.os.execCommand(`ls -la ./extensions/nodejs/main.js`);
-            console.log('Файл расширения существует:', checkFile.exitCode === 0);
-            console.log('Информация о файле:', checkFile.stdOut);
-        } catch (error) {
-            console.log('Файл расширения не найден:', error);
-        }
-        
-    } catch (error) {
-        console.error('Ошибка отладки расширений:', error);
-    }
-}
-
-// Тестирование интеграции с Node.js
-async function testNodeIntegration() {
-    try {
-        document.getElementById('node-output').innerHTML = 'Тестирование Node.js...';
-        
-        const script = `
-            console.log('Тест Node.js запущен!');
-            console.log('Версия Node.js:', process.version);
-            console.log('Платформа:', process.platform);
-            console.log('Архитектура:', process.arch);
-            console.log('Текущая директория:', process.cwd());
-        `;
-        
-        const result = await Neutralino.os.execCommand(`node -e "${script.replace(/\n/g, '; ')}"`);
-        
-        document.getElementById('node-output').innerHTML = 
-            `<strong>Результат выполнения скрипта:</strong><br>
-            <pre>${result.stdOut || 'Нет вывода'}</pre>
-            ${result.stdErr ? `<strong>Ошибки:</strong><br><pre>${result.stdErr}</pre>` : ''}
-            Код выхода: ${result.exitCode}`;
-            
-    } catch (error) {
-        document.getElementById('node-output').innerHTML = 
-            `<strong>Ошибка выполнения скрипта:</strong><br>${error}`;
-    }
-}
-
-// Запуск Node.js команды
-async function runNodeCommand() {
-    try {
-        document.getElementById('node-output').innerHTML = 'Выполнение команды...';
-        
-        const result = await Neutralino.os.execCommand('node --version');
-        
-        document.getElementById('node-output').innerHTML = 
-            `<strong>Результат команды node --version:</strong><br>
-            Вывод: ${result.stdOut}<br>
-            Ошибки: ${result.stdErr}<br>
-            Код выхода: ${result.exitCode}`;
-            
-    } catch (error) {
-        document.getElementById('node-output').innerHTML = 
-            `<strong>Ошибка выполнения команды:</strong><br>${error}`;
-    }
-}
-
-// Запуск кастомного Node.js скрипта
-async function runCustomNodeScript() {
-    try {
-        document.getElementById('node-output').innerHTML = 'Запуск скрипта...';
-        
-        const script = `
-            console.log('Скрипт запущен!');
-            console.log('Версия Node.js:', process.version);
-            console.log('Платформа:', process.platform);
-            console.log('Архитектура:', process.arch);
-            console.log('Текущая директория:', process.cwd());
-            
-            // Демонстрационная функция
-            function calculate() {
-                return Math.random() * 100;
-            }
-            
-            console.log('Результат вычисления:', calculate());
-        `;
-        
-        const result = await Neutralino.os.execCommand(`node -e "${script.replace(/\n/g, '; ')}"`);
-        
-        document.getElementById('node-output').innerHTML = 
-            `<strong>Результат выполнения скрипта:</strong><br>
-            <pre>${result.stdOut || 'Нет вывода'}</pre>
-            ${result.stdErr ? `<strong>Ошибки:</strong><br><pre>${result.stdErr}</pre>` : ''}
-            Код выхода: ${result.exitCode}`;
-            
-    } catch (error) {
-        document.getElementById('node-output').innerHTML = 
-            `<strong>Ошибка выполнения скрипта:</strong><br>${error}`;
-    }
-}
-
-// Открытие документации
-function openDocs() {
-    Neutralino.os.open("https://neutralino.js.org/docs");
-}
-
-// Открытие видеоурока
-function openTutorial() {
-    Neutralino.os.open("https://www.youtube.com/watch?v=txa5zBcHLZY");
-}
-
-// Инициализация при загрузке
-Neutralino.init();
-Neutralino.events.on("ready", init);
