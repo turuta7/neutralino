@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>NeutralinoJs + Node.js Приложение</title>
+    <link rel="icon" type="image/x-icon" href="resources/icons/favicon.ico">
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        .button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: #007acc;
+            color: white;
+            cursor: pointer;
+        }
+        .button:hover {
+            background: #005a9e;
+        }
+        .status {
+            padding: 5px;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+    </style>
+  </head>
+  <body>
+    <div id="neutralinoapp">
+      <h1>NeutralinoJs + Node.js</h1>
+      <div id="info"></div>
+      <br/>
+      <img src="/icons/logo.gif" alt="Neutralinojs" />
+      
+      <div>
+        <h3>Статус расширения:</h3>
+        <div id="node-status" class="status">Расширение Node.js: ЗАГРУЗКА...</div>
+      </div>
+
+      <div>
+    <h3>Отладочная информация:</h3>
+    <button class="button" onclick="debugExtensions()">Показать отладочную информацию</button>
+    <div id="debug-info" style="display: none; border: 1px solid #ccc; padding: 10px; margin: 10px; background: #f9f9f9;">
+        Загрузка...
+    </div>
+</div>
+      
+      <div>
+        <h3>Версия Node.js:</h3>
+        <div id="node-version">Проверка...</div>
+      </div>
+      
+      <div>
+        <button class="button" onclick="testNodeIntegration()">Тестировать интеграцию Node.js</button>
+        <button class="button" onclick="runNodeCommand()">Проверить версию Node.js</button>
+      </div>
+      
+      <div>
+        <h3>Вывод Node.js:</h3>
+        <div id="node-output" style="border: 1px solid #ccc; padding: 10px; margin: 10px; background: #f5f5f5; min-height: 100px;">
+          Вывод появится здесь...
+        </div>
+      </div>
+      
+      <div>
+        <a href="#" onclick="openDocs();">Документация</a> &middot;  
+        <a href="#" onclick="openTutorial();">Видеоурок</a>
+      </div>
+    </div>
+    
+    <script src="/js/neutralino.js"></script>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
+  "applicationId": "com.yourcompany.myapp",
+  "version": "1.0.0",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "one-time",
+  
+  "build": {
+    "targets": [
+      {
+        "platform": "windows",
+        "arch": "x64",
+        "runtime": "latest"
+      }
+    ]
+  },
+  
+  "buildScript": {
+    "mac": {
+      "architecture": ["x64", "arm64", "universal"],
+      "minimumOS": "10.13.0",
+      "appName": "myapp",
+      "appBundleName": "myapp",
+      "appIdentifier": "com.yourcompany.myapp",
+      "appIcon": "/resources/icons/icon.icns"
+    },
+    "win": {
+      "architecture": ["x64"],
+      "appName": "myapp",
+      "appIcon": "/resources/icons/icon.ico"
+    },
+    "linux": {
+      "architecture": ["x64", "arm64", "armhf"],
+      "appName": "myapp",
+      "appIcon": "/resources/icons/icon.png",
+      "appPath": "/usr/share/myapp",
+      "appIconPath": "/usr/share/myapp/icon.png",
+      "appIconLocation": "/usr/share/myapp/icon.png"
+    }
+  },
+  
+  "logging": {
+    "enabled": true,
+    "writeToLogFile": false
+  },
+  
+  "nativeAllowList": [
+    "app.*",
+    "debug.log", 
+    "extensions.*",
+    "os.*",
+    "window.*"
+  ],
+  
+  "globalVariables": {
+    "TEST": "Test Value"
+  },
+  
+  "modes": {
+    "window": {
+      "title": "myapp",
+      "width": 800,
+      "height": 500,
+      "minWidth": 400,
+      "minHeight": 200,
+      "fullScreen": false,
+      "alwaysOnTop": false,
+      "icon": "/resources/icons/appIcon.png",
+      "enableInspector": true,
+      "borderless": false,
+      "maximize": false,
+      "hidden": false,
+      "resizable": true,
+      "exitProcessOnClose": false
+    }
+  },
+  
+  "cli": {
+    "binaryName": "myapp",
+    "resourcesPath": "/resources/",
+    "clientLibrary": "/resources/js/neutralino.js",
+    "binaryVersion": "6.2.0",
+    "clientVersion": "6.2.0"
+  },
+  
+  "extensions": [
+    {
+      "id": "js.neutralino.node",
+      "command": "node ${NL_PATH}/extensions/nodejs/main.js",
+      "commandLinux": "node ${NL_PATH}/extensions/nodejs/main.js",
+      "commandDarwin": "node ${NL_PATH}/extensions/nodejs/main.js",
+      "commandWindows": "node.exe ${NL_PATH}\\extensions\\nodejs\\main.js"
+    }
+  ]
+}
